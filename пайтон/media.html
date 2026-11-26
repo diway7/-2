@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnglishWave — Английские песни и разбор текстов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        spotify: {
+                            black: '#000000',
+                            base: '#121212',
+                            elevated: '#181818',
+                            highlight: '#242424',
+                            press: '#2a2a2a',
+                            green: '#1DB954',
+                            greenHover: '#1ed760',
+                            subtext: '#B3B3B3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Кастомный скроллбар в стиле Spotify */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Анимация эквалайзера */
+        @keyframes eqBar1 {
+            0%, 100% { height: 25%; }
+            50% { height: 95%; }
+        }
+        @keyframes eqBar2 {
+            0%, 100% { height: 80%; }
+            50% { height: 20%; }
+        }
+        @keyframes eqBar3 {
+            0%, 100% { height: 40%; }
+            50% { height: 100%; }
+        }
+        @keyframes eqBar4 {
+            0%, 100% { height: 90%; }
+            50% { height: 35%; }
+        }
+        .eq-playing .bar-1 { animation: eqBar1 0.7s ease-in-out infinite; }
+        .eq-playing .bar-2 { animation: eqBar2 0.55s ease-in-out infinite; }
+        .eq-playing .bar-3 { animation: eqBar3 0.8s ease-in-out infinite; }
+        .eq-playing .bar-4 { animation: eqBar4 0.6s ease-in-out infinite; }
+
+        /* Стилизация ползунков прогресса и громкости */
+        input[type="range"].spotify-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].spotify-slider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 9999px;
+        }
+        input[type="range"].spotify-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            margin-top: -4px;
+            opacity: 0;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .slider-group:hover input[type="range"].spotify-slider::-webkit-slider-thumb {
+            opacity: 1;
+        }
+        input[type="range"].spotify-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="bg-spotify-black text-white font-sans antialiased selection:bg-spotify-green selection:text-black overflow-hidden h-screen flex flex-col">
+
+    <!-- Основной контейнер приложения -->
+    <div class="flex-1 flex overflow-hidden p-2 gap-2 min-h-0">
+        
+        <!-- Боковая панель навигации (Desktop) / Выдвижное меню (Mobile) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-spotify-black p-2 flex flex-col gap-2 transform -translate-x-full lg:relative lg:translate-x-0 lg:p-0 transition-transform duration-300 ease-in-out">
+            <!-- Блок Главная и Поиск -->
+            <div class="bg-spotify-base rounded-xl p-4 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('home')">
+                        <div class="w-9 h-9 rounded-full bg-spotify-green flex items-center justify-center text-black shadow-lg shadow-spotify-green/20">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.3-.56.39-.86.21-2.35-1.44-5.31-1.76-8.8-.96-.34.08-.67-.13-.75-.47-.08-.34.13-.67.47-.75 3.82-.87 7.09-.5 9.73 1.11.3.18.39.56.21.86zm1.22-2.73c-.23.37-.71.49-1.08.26-2.69-1.65-6.79-2.13-9.97-1.16-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 3.63-1.1 8.15-.57 11.25 1.34.37.23.49.71.26 1.08zm.11-2.84C14.7 8.93 9.38 8.75 6.3 9.69c-.49.15-1.01-.13-1.16-.62-.15-.49.13-1.01.62-1.16 3.54-1.07 9.41-.87 13.12 1.33.44.26.59.84.33 1.28-.26.44-.84.59-1.29.33z"/>
+                            </svg>
+                        </div>
+                        <span class="font-extrabold text-lg tracking-tight">EnglishWave</span>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-spotify-subtext hover:text-white rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <nav class="flex flex-col gap-1">
+                    <button id="nav-home" onclick="navigateTo('home')" class="nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg font-semibold text-white bg-spotify-highlight transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.5 3.247a1 1 0 0 0-1 0L4 7.577V20h4.5v-6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H20V7.577l-7.5-4.33zm-2-1.732a3 3 0 0 1 3 0l7.5 4.33a2 2 0 0 1 1 1.732V21a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6h-3v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.577a2 2 0 0 1 1-1.732l7.5-4.33z"/></svg>
+                        <span>Главная</span>
+                    </button>
+                    <button id="nav-search" onclick="navigateTo('search')" class="nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg font-semibold text-spotify-subtext hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                        <span>Поиск</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Блок Моя медиатека -->
+            <div class="bg-spotify-base rounded-xl flex-1 flex flex-col overflow-hidden">
+                <div class="p-4 pb-2 flex items-center justify-between">
+                    <button onclick="navigateTo('library')" class="flex items-center gap-3 text-spotify-subtext hover:text-white transition-colors font-semibold">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.134A1 1 0 0 0 14 3v18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6.464a1 1 0 0 0-.5-.866l-6-3.464zM9 2a1 1 0 0 0-1 1v18a1 1 0 1 0 2 0V3a1 1 0 0 0-1-1z"/></svg>
+                        <span>Моя медиатека</span>
+                    </button>
+                    <span class="text-xs bg-spotify-highlight text-spotify-subtext px-2 py-1 rounded-full font-medium">EN-RU</span>
+                </div>
+
+                <!-- Список плейлистов и избранного -->
+                <div class="flex-1 overflow-y-auto px-2 pb-4 space-y-1">
+                    <!-- Избранное -->
+                    <button id="nav-favorites" onclick="navigateTo('favorites')" class="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-spotify-highlight transition-colors text-left group">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-600 via-purple-600 to-emerald-400 flex items-center justify-center shrink-0 shadow-md">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-sm text-white truncate group-hover:text-spotify-green transition-colors">Избранное</p>
+                            <p class="text-xs text-spotify-subtext truncate">Плейлист • <span id="fav-count">0</span> треков</p>
+                        </div>
+                    </button>
+
+                    <!-- Кураторские плейлисты (рендерятся через JS) -->
+                    <div id="sidebar-playlists" class="space-y-1 pt-1"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Затемнение фона при открытом сайдбаре на мобильных -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Центральная область контента -->
+        <main id="main-scroll-container" class="flex-1 bg-spotify-base rounded-xl overflow-y-auto relative flex flex-col">
+            <!-- Верхняя липкая панель с навигацией и поиском -->
+            <header class="sticky top-0 z-20 bg-spotify-base/90 backdrop-blur-md px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-white/5">
+                <div class="flex items-center gap-3 flex-1">
+                    <!-- Кнопка меню для мобильных -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-full bg-spotify-highlight text-white hover:bg-spotify-press transition-colors" aria-label="Меню">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+
+                    <!-- Кнопки истории навигации -->
+                    <div class="hidden sm:flex items-center gap-2">
+                        <button onclick="navigateTo('home')" class="w-8 h-8 rounded-full bg-black/60 flex items-center justify-center text-spotify-subtext hover:text-white transition-colors" title="На главную">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Поле быстрого поиска -->
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-spotify-subtext absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                        <input 
+                            id="search-input" 
+                            type="text" 
+                            placeholder="Песня, исполнитель или английское слово..." 
+                            oninput="handleSearch(this.value)"
+                            class="w-full bg-spotify-highlight hover:bg-spotify-press focus:bg-spotify-press text-sm text-white placeholder-spotify-subtext rounded-full pl-10 pr-9 py-2.5 outline-none ring-1 ring-transparent focus:ring-white/30 transition-all"
+                        >
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-spotify-subtext hover:text-white">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Кнопка открытия панели разбора текста -->
+                <button onclick="toggleLyricsPanel()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-spotify-highlight hover:bg-spotify-press text-xs sm:text-sm font-semibold text-white border border-white/10 transition-all shrink-0">
+                    <svg class="w-4 h-4 text-spotify-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="hidden sm:inline">Разбор текста</span>
+                </button>
+            </header>
+
+            <!-- Контент центральной области -->
+            <div class="p-4 sm:p-6 space-y-6 flex-1">
+                
+                <!-- Баннер / Заголовок текущей страницы -->
+                <div id="view-banner" class="rounded-2xl bg-gradient-to-br from-emerald-900/70 via-spotify-elevated to-spotify-base p-5 sm:p-7 border border-white/5 relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl">
+                        <span id="banner-badge" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-spotify-green bg-spotify-green/10 px-3 py-1 rounded-full mb-3">
+                            <span class="w-2 h-2 rounded-full bg-spotify-green animate-pulse"></span>
+                            Музыка и английский язык
+                        </span>
+                        <h1 id="banner-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">Культовые английские хиты</h1>
+                        <p id="banner-desc" class="text-sm sm:text-base text-spotify-subtext leading-relaxed">Слушайте мировые шедевры, изучайте перевод ключевых строчек, сленг, идиомы и историю создания легенд.</p>
+                    </div>
+                    <div class="absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-spotify-green/10 blur-3xl pointer-events-none"></div>
+                </div>
+
+                <!-- Секция подборок / плейлистов (показывается на Главной и в Медиатеке) -->
+                <section id="playlists-section" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Подборки для изучения и вдохновения</h2>
+                        <span class="text-xs text-spotify-subtext">Нажмите, чтобы открыть</span>
+                    </div>
+                    <div id="featured-playlists-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <!-- Карточки плейлистов рендерятся из JS -->
+                    </div>
+                </section>
+
+                <!-- Фильтры по жанрам и настроению -->
+                <section class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 id="tracks-section-title" class="text-lg sm:text-xl font-bold tracking-tight">Популярные треки</h2>
+                        
+                        <!-- Чипы жанров -->
+                        <div id="genre-filters" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                            <!-- Рендерятся из JS -->
+                        </div>
+                    </div>
+
+                    <!-- Таблица / Список треков -->
+                    <div class="bg-spotify-elevated/40 rounded-xl border border-white/5 overflow-hidden">
+                        <!-- Заголовок таблицы (Desktop) -->
+                        <div class="hidden md:grid grid-cols-[40px_2fr_1.3fr_80px_130px] gap-4 px-4 py-2.5 border-b border-white/5 text-xs font-semibold uppercase tracking-wider text-spotify-subtext">
+                            <div class="text-center">#</div>
+                            <div>Название и исполнитель</div>
+                            <div>Альбом</div>
+                            <div class="text-center">Год</div>
+                            <div class="text-right pr-2">Действия</div>
+                        </div>
+
+                        <!-- Список песен -->
+                        <div id="tracks-list" class="divide-y divide-white/[0.04]">
+                            <!-- Рендерится через JS -->
+                        </div>
+
+                        <!-- Пустое состояние при поиске -->
+                        <div id="empty-state" class="hidden py-14 px-4 text-center">
+                            <div class="w-14 h-14 rounded-full bg-spotify-highlight mx-auto flex items-center justify-center text-spotify-subtext mb-3">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                            </div>
+                            <h3 class="font-bold text-base mb-1">Ничего не найдено</h3>
+                            <p class="text-sm text-spotify-subtext mb-4">Попробуйте изменить поисковый запрос или сбросить фильтр жанра.</p>
+                            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:scale-105 transition-transform">Сбросить фильтры</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Правая панель: Разбор текста, перевод и словарь ("Lyrics & Meaning") -->
+        <aside id="lyrics-panel" class="fixed inset-y-0 right-0 z-40 w-full sm:w-96 xl:w-[410px] bg-spotify-base border-l border-white/10 lg:border-none lg:rounded-xl flex flex-col transform translate-x-full xl:translate-x-0 xl:relative transition-transform duration-300 ease-in-out shadow-2xl xl:shadow-none">
+            <!-- Шапка правой панели -->
+            <div class="p-4 border-b border-white/5 flex items-center justify-between bg-spotify-elevated/60 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-spotify-green"></span>
+                    <h2 class="font-bold text-sm tracking-wide uppercase text-white">Разбор песни • EN → RU</h2>
+                </div>
+                <button onclick="toggleLyricsPanel()" class="p-1.5 rounded-lg text-spotify-subtext hover:text-white hover:bg-spotify-highlight transition-colors" title="Закрыть панель">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Контент панели разбора -->
+            <div id="lyrics-content" class="flex-1 overflow-y-auto p-5 space-y-6">
+                <!-- Заполняется динамически из JS -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- Нижняя панель плеера (Persistent Spotify Player Bar) -->
+    <footer class="h-22 sm:h-24 bg-spotify-black border-t border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 z-30 shrink-0">
+        
+        <!-- Левая часть: Текущий трек -->
+        <div class="flex items-center gap-3 w-1/3 min-w-0">
+            <div id="player-cover" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg shrink-0 flex items-center justify-center shadow-lg cursor-pointer" onclick="openLyricsForCurrent()">
+                <!-- Обложка из JS -->
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                    <h4 id="player-title" onclick="openLyricsForCurrent()" class="font-bold text-sm text-white truncate hover:underline cursor-pointer">Выберите песню</h4>
+                    <span id="player-level-badge" class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-spotify-highlight text-spotify-green shrink-0">B1</span>
+                </div>
+                <p id="player-artist" class="text-xs text-spotify-subtext truncate">Исполнитель</p>
+            </div>
+            <button id="player-like-btn" onclick="toggleCurrentLike()" class="p-2 text-spotify-subtext hover:text-white transition-colors shrink-0" title="Добавить в Избранное">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+        </div>
+
+        <!-- Центральная часть: Управление воспроизведением и прогресс -->
+        <div class="flex flex-col items-center justify-center max-w-xl w-full sm:w-2/5 gap-1.5">
+            <div class="flex items-center gap-4 sm:gap-5">
+                <!-- Перемешать (Shuffle) -->
+                <button id="shuffle-btn" onclick="toggleShuffle()" class="hidden sm:block text-spotify-subtext hover:text-white transition-colors relative" title="Перемешать">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                    <span id="shuffle-dot" class="hidden w-1 h-1 rounded-full bg-spotify-green absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>
+                </button>
+
+                <!-- Предыдущий трек -->
+                <button onclick="prevTrack()" class="text-spotify-subtext hover:text-white transition-colors p-1" title="Предыдущий трек">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+
+                <!-- Play / Pause -->
+                <button id="play-pause-btn" onclick="togglePlay()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-md" title="Воспроизвести / Пауза">
+                    <svg id="play-icon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+
+                <!-- Следующий трек -->
+                <button onclick="nextTrack()" class="text-spotify-subtext hover:text-white transition-colors p-1" title="Следующий трек">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+
+                <!-- Повтор (Repeat) -->
+                <button id="repeat-btn" onclick="toggleRepeat()" class="hidden sm:block text-spotify-subtext hover:text-white transition-colors relative" title="Повтор трека">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span id="repeat-dot" class="hidden w-1 h-1 rounded-full bg-spotify-green absolute -bottom-1.5 left-1/2 -translate-x-1/2"></span>
+                </button>
+            </div>
+
+            <!-- Полоса прогресса -->
+            <div class="w-full flex items-center gap-2.5 slider-group">
+                <span id="current-time" class="text-[11px] text-spotify-subtext w-9 text-right tabular-nums">0:00</span>
+                <div class="relative flex-1 h-1 bg-white/20 rounded-full flex items-center">
+                    <div id="progress-fill" class="h-full bg-white group-hover:bg-spotify-green rounded-full pointer-events-none" style="width: 0%"></div>
+                    <input 
+                        id="progress-slider" 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value="0" 
+                        oninput="seekTrack(this.value)"
+                        class="spotify-slider absolute inset-0 w-full h-full"
+                    >
+                </div>
+                <span id="total-duration" class="text-[11px] text-spotify-subtext w-9 tabular-nums">3:45</span>
+            </div>
+        </div>
+
+        <!-- Правая часть: Индикатор звука, кнопка текста и громкость -->
+        <div class="hidden md:flex items-center justify-end gap-3 w-1/3">
+            <span id="synth-indicator" class="text-[11px] text-spotify-subtext flex items-center gap-1.5 bg-spotify-highlight/70 px-2.5 py-1 rounded-full">
+                <span id="synth-dot" class="w-1.5 h-1.5 rounded-full bg-spotify-subtext"></span>
+                <span id="synth-label">Звук: Выкл</span>
+            </span>
+
+            <button onclick="toggleLyricsPanel()" class="p-2 text-spotify-subtext hover:text-spotify-green transition-colors" title="Текст и перевод">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+            </button>
+
+            <div class="flex items-center gap-2 w-28 slider-group">
+                <button onclick="toggleMute()" class="text-spotify-subtext hover:text-white transition-colors" title="Звук">
+                    <svg id="vol-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+                <div class="relative flex-1 h-1 bg-white/20 rounded-full flex items-center">
+                    <div id="volume-fill" class="h-full bg-white rounded-full pointer-events-none" style="width: 70%"></div>
+                    <input 
+                        id="volume-slider" 
+                        type="range" 
+                        min="0" 
+                        max="100" 
+                        value="70" 
+                        oninput="changeVolume(this.value)"
+                        class="spotify-slider absolute inset-0 w-full h-full"
+                    >
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Всплывающее уведомление (Toast вместо alert) -->
+    <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 bg-spotify-green text-black font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Уведомление
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАННЫХ ПЕСЕН И ПЛЕЙЛИСТОВ
+        // ==========================================
+        const SONGS = [
+            {
+                id: 1,
+                title: "Bohemian Rhapsody",
+                artist: "Queen",
+                album: "A Night at the Opera",
+                year: 1975,
+                durationSec: 354,
+                genre: "Rock",
+                level: "C1",
+                gradient: "from-purple-900 via-indigo-800 to-amber-600",
+                icon: "👑",
+                tempo: 72,
+                chords: [[233.08, 293.66, 349.23], [196.00, 233.08, 293.66], [261.63, 311.13, 392.00], [174.61, 220.00, 261.63]],
+                lyrics: [
+                    { en: "Is this the real life? Is this just fantasy?", ru: "Это реальная жизнь? Или это просто фантазия?" },
+                    { en: "Caught in a landslide, no escape from reality.", ru: "Попал в оползень, от реальности не сбежать." },
+                    { en: "Open your eyes, look up to the skies and see...", ru: "Открой глаза, посмотри в небеса и увидь..." },
+                    { en: "Nothing really matters, anyone can see.", ru: "Ничто на самом деле не имеет значения, каждый это видит." }
+                ],
+                vocab: [
+                    { term: "Caught in a landslide", meaning: "Попасть в оползень / оказаться в безвыходной ситуации, когда события накрывают с головой." },
+                    { term: "No escape from...", meaning: "Нет спасения / выхода из..." },
+                    { term: "Nothing really matters", meaning: "Ничто по-настоящему не важно (глагол 'to matter' — иметь значение)." }
+                ],
+                fact: "Фредди Меркьюри написал эту 6-минутную рок-оперу без единого повторяющегося припева. Запись вокальных партий заняла три недели, так как музыканты накладывали свои голоса более 180 раз."
+            },
+            {
+                id: 2,
+                title: "Blinding Lights",
+                artist: "The Weeknd",
+                album: "After Hours",
+                year: 2019,
+                durationSec: 200,
+                genre: "Pop",
+                level: "A2",
+                gradient: "from-red-600 via-orange-600 to-amber-500",
+                icon: "🌃",
+                tempo: 171,
+                chords: [[174.61, 207.65, 261.63], [155.56, 196.00, 233.08], [130.81, 155.56, 196.00], [196.00, 233.08, 293.66]],
+                lyrics: [
+                    { en: "I've been tryna call, I've been on my own for long enough.", ru: "Я пытался позвонить, я был один уже достаточно долго." },
+                    { en: "I said, ooh, I'm blinded by the lights.", ru: "Я сказал: о, я ослеплён этими огнями." },
+                    { en: "No, I can't sleep until I feel your touch.", ru: "Нет, я не могу уснуть, пока не почувствую твоё прикосновение." }
+                ],
+                vocab: [
+                    { term: "Tryna (trying to)", meaning: "Разговорное сокращение от 'trying to' (пытаться что-то сделать)." },
+                    { term: "On my own", meaning: "Сам по себе, в одиночестве." },
+                    { term: "Blinded by", meaning: "Ослеплённый чем-либо (как в прямом, так и в переносном смысле)." }
+                ],
+                fact: "Трек вдохновлён синти-попом 1980-х годов (особенно хитом 'Take On Me' группы a-ha) и стал самой прослушиваемой песней в истории Spotify, набрав более 4 миллиардов прослушиваний."
+            },
+            {
+                id: 3,
+                title: "Shape of You",
+                artist: "Ed Sheeran",
+                album: "÷ (Divide)",
+                year: 2017,
+                durationSec: 233,
+                genre: "Pop",
+                level: "A2",
+                gradient: "from-cyan-500 via-teal-600 to-blue-800",
+                icon: "➗",
+                tempo: 96,
+                chords: [[277.18, 329.63, 415.30], [185.00, 220.00, 277.18], [220.00, 277.18, 329.63], [246.94, 311.13, 369.99]],
+                lyrics: [
+                    { en: "The club isn't the best place to find a lover, so the bar is where I go.", ru: "Клуб — не лучшее место, чтобы найти любовь, поэтому я иду в бар." },
+                    { en: "I'm in love with the shape of you.", ru: "Я влюблён в твои очертания (в тебя)." },
+                    { en: "We push and pull like a magnet do.", ru: "Мы притягиваемся и отталкиваемся, словно магнит." }
+                ],
+                vocab: [
+                    { term: "To be in love with", meaning: "Быть влюблённым в кого-то или что-то." },
+                    { term: "Push and pull", meaning: "Буквально «толкать и тянуть»; в отношениях — эмоциональные качели, притяжение и отталкивание." },
+                    { term: "Brand new", meaning: "Совершенно новый, с иголочки." }
+                ],
+                fact: "Изначально Эд Ширан писал эту песню для Рианны, но, напевая строчку «I'm in love with the shape of you», понял, что она идеально подходит для его собственного альбома."
+            },
+            {
+                id: 4,
+                title: "Yellow",
+                artist: "Coldplay",
+                album: "Parachutes",
+                year: 2000,
+                durationSec: 266,
+                genre: "Indie",
+                level: "B1",
+                gradient: "from-yellow-400 via-amber-500 to-orange-600",
+                icon: "✨",
+                tempo: 87,
+                chords: [[246.94, 311.13, 369.99], [185.00, 233.08, 277.18], [164.81, 207.65, 246.94], [246.94, 311.13, 369.99]],
+                lyrics: [
+                    { en: "Look at the stars, look how they shine for you.", ru: "Посмотри на звёзды, посмотри, как они сияют для тебя." },
+                    { en: "And everything you do — yeah, they were all yellow.", ru: "И всё, что ты делаешь — да, они все были жёлтыми." },
+                    { en: "For you I'd bleed myself dry.", ru: "Ради тебя я бы отдал всё до последней капли." }
+                ],
+                vocab: [
+                    { term: "Shine for you", meaning: "Сиять, светить для тебя." },
+                    { term: "Swim across", meaning: "Переплыть (через реку, море или океан)." },
+                    { term: "Bleed oneself dry", meaning: "Идиома: выложиться полностью, пожертвовать всем ради другого человека." }
+                ],
+                fact: "Название песни родилось случайно: Крис Мартин придумал мелодию, глядя на ночное небо в Уэльсе, а слово 'Yellow' взял со справочника 'Yellow Pages', лежавшего в студии."
+            },
+            {
+                id: 5,
+                title: "As It Was",
+                artist: "Harry Styles",
+                album: "Harry's House",
+                year: 2022,
+                durationSec: 167,
+                genre: "Pop",
+                level: "B1",
+                gradient: "from-rose-500 via-pink-600 to-indigo-700",
+                icon: "🏠",
+                tempo: 174,
+                chords: [[185.00, 220.00, 277.18], [146.83, 185.00, 220.00], [246.94, 293.66, 369.99], [164.81, 207.65, 246.94]],
+                lyrics: [
+                    { en: "Holdin' me back, gravity's holdin' me back.", ru: "Удерживает меня, гравитация удерживает меня." },
+                    { en: "In this world, it's just us. You know it's not the same as it was.", ru: "В этом мире есть только мы. Ты знаешь, всё уже не так, как было раньше." },
+                    { en: "Leave America, two kids follow her.", ru: "Уезжай из Америки, двое детей следуют за ней." }
+                ],
+                vocab: [
+                    { term: "Hold someone back", meaning: "Сдерживать кого-либо, мешать двигаться вперёд." },
+                    { term: "Not the same as it was", meaning: "Уже не так, как прежде / всё изменилось." },
+                    { term: "Go home, get ahead", meaning: "Иди домой, вырывайся вперёд / добивайся успеха." }
+                ],
+                fact: "Детский голос в самом начале песни («Come on, Harry, we wanna say goodnight to you!») принадлежит крестнице Гарри Стайлса — Руби."
+            },
+            {
+                id: 6,
+                title: "Smells Like Teen Spirit",
+                artist: "Nirvana",
+                album: "Nevermind",
+                year: 1991,
+                durationSec: 301,
+                genre: "Rock",
+                level: "B2",
+                gradient: "from-sky-600 via-blue-800 to-slate-900",
+                icon: "⚡",
+                tempo: 117,
+                chords: [[174.61, 207.65, 261.63], [233.08, 277.18, 349.23], [207.65, 261.63, 311.13], [277.18, 349.23, 415.30]],
+                lyrics: [
+                    { en: "Load up on guns, bring your friends, it's fun to lose and to pretend.", ru: "Заряжайте ружья, зовите друзей, весело проигрывать и притворяться." },
+                    { en: "With the lights out, it's less dangerous. Here we are now, entertain us!", ru: "С выключенным светом не так опасно. Вот и мы, развлекайте нас!" },
+                    { en: "I feel stupid and contagious.", ru: "Я чувствую себя глупым и заразным." }
+                ],
+                vocab: [
+                    { term: "To pretend", meaning: "Притворяться, делать вид." },
+                    { term: "With the lights out", meaning: "Когда свет выключен, в темноте." },
+                    { term: "Contagious", meaning: "Заразный (как о болезни, так и об энергии или смехе)." }
+                ],
+                fact: "Название песни появилось после того, как подруга Курта Кобейна написала на стене его комнаты «Kurt smells like Teen Spirit», имея в виду популярный в то время женский дезодорант 'Teen Spirit'."
+            },
+            {
+                id: 7,
+                title: "Rolling in the Deep",
+                artist: "Adele",
+                album: "21",
+                year: 2010,
+                durationSec: 228,
+                genre: "R&B",
+                level: "B2",
+                gradient: "from-stone-700 via-amber-800 to-zinc-900",
+                icon: "🔥",
+                tempo: 105,
+                chords: [[261.63, 311.13, 392.00], [196.00, 233.08, 293.66], [233.08, 277.18, 349.23], [196.00, 233.08, 293.66]],
+                lyrics: [
+                    { en: "There's a fire starting in my heart, reaching a fever pitch.", ru: "В моём сердце разгорается огонь, достигая точки кипения." },
+                    { en: "We could have had it all — rolling in the deep.", ru: "У нас могло быть всё — мы могли бы парить на глубине (быть единым целым)." },
+                    { en: "You had my heart inside of your hand, and you played it to the beat.", ru: "Моё сердце было в твоих руках, и ты играл им в такт." }
+                ],
+                vocab: [
+                    { term: "Fever pitch", meaning: "Пик напряжения, точка кипения, крайнее возбуждение." },
+                    { term: "We could have had it all", meaning: "Конструкция 'could have + V3': у нас могло бы быть всё (но в прошлом не сложилось)." },
+                    { term: "Rolling in the deep", meaning: "Британский сленг ('roll deep'): иметь крепкую поддержку, быть в одной связке." }
+                ],
+                fact: "Адель записала демо-версию этой песни буквально за пару часов после болезненного расставания. Песня принесла певице сразу три премии «Грэмми»."
+            },
+            {
+                id: 8,
+                title: "Hotel California",
+                artist: "Eagles",
+                album: "Hotel California",
+                year: 1976,
+                durationSec: 391,
+                genre: "Rock",
+                level: "B2",
+                gradient: "from-orange-700 via-rose-900 to-purple-950",
+                icon: "🌴",
+                tempo: 75,
+                chords: [[246.94, 293.66, 369.99], [185.00, 233.08, 277.18], [220.00, 261.63, 329.63], [164.81, 207.65, 246.94]],
+                lyrics: [
+                    { en: "On a dark desert highway, cool wind in my hair.", ru: "На тёмном шоссе в пустыне, прохладный ветер в моих волосах." },
+                    { en: "Welcome to the Hotel California — such a lovely place.", ru: "Добро пожаловать в отель «Калифорния» — такое прекрасное место." },
+                    { en: "You can check out any time you like, but you can never leave!", ru: "Ты можешь выписаться в любое время, но уехать отсюда ты не сможешь никогда!" }
+                ],
+                vocab: [
+                    { term: "Desert highway", meaning: "Шоссе, проходящее через пустыню." },
+                    { term: "To check out", meaning: "Выписаться из отеля (антоним — 'to check in')." },
+                    { term: "Plenty of room", meaning: "Много места / предостаточно свободных номеров." }
+                ],
+                fact: "Знаменитое двухминутное гитарное соло в финале песни исполняют Дон Фелдер и Джо Уолш, и оно регулярно входит в тройку лучших гитарных соло в истории рок-музыки."
+            },
+            {
+                id: 9,
+                title: "Believer",
+                artist: "Imagine Dragons",
+                album: "Evolve",
+                year: 2017,
+                durationSec: 204,
+                genre: "Indie",
+                level: "B1",
+                gradient: "from-emerald-600 via-teal-800 to-slate-950",
+                icon: "🐉",
+                tempo: 125,
+                chords: [[233.08, 277.18, 349.23], [185.00, 220.00, 277.18], [174.61, 207.65, 261.63], [185.00, 220.00, 277.18]],
+                lyrics: [
+                    { en: "First things first, I'ma say all the words inside my head.", ru: "Сперва наперво, я скажу все слова, что крутятся у меня в голове." },
+                    { en: "Pain! You made me a, you made me a believer!", ru: "Боль! Ты сделала меня, сделала меня верующим (убеждённым в себе)!" },
+                    { en: "My luck, my love, my drive — it came from pain.", ru: "Моя удача, моя любовь, мой драйв — всё это пришло из боли." }
+                ],
+                vocab: [
+                    { term: "First things first", meaning: "Устойчивое выражение: «первым делом», «сначала о главном»." },
+                    { term: "I'ma (I am going to)", meaning: "Разговорное сокращение от 'I'm going to' (я собираюсь)." },
+                    { term: "Choking in the crowd", meaning: "Задыхаться в толпе / чувствовать давление окружающих." }
+                ],
+                fact: "Вокалист Дэн Рейнольдс написал 'Believer' после того, как победил тяжёлое аутоиммунное заболевание (болезнь Бехтерева), превратив физическую и эмоциональную боль в источник силы."
+            },
+            {
+                id: 10,
+                title: "Levitating",
+                artist: "Dua Lipa",
+                album: "Future Nostalgia",
+                year: 2020,
+                durationSec: 203,
+                genre: "Pop",
+                level: "A2",
+                gradient: "from-fuchsia-600 via-purple-700 to-indigo-900",
+                icon: "🪐",
+                tempo: 103,
+                chords: [[246.94, 293.66, 369.99], [185.00, 220.00, 277.18], [164.81, 196.00, 246.94], [246.94, 293.66, 369.99]],
+                lyrics: [
+                    { en: "If you wanna run away with me, I know a galaxy and I can take you for a ride.", ru: "Если хочешь сбежать со мной, я знаю одну галактику и могу прокатить тебя." },
+                    { en: "You want me, I want you, baby — my sugarboo, I'm levitating.", ru: "Ты хочешь меня, я хочу тебя, детка — моя сладость, я парю в невесомости." },
+                    { en: "The Milky Way, we're renegading.", ru: "Млечный Путь, мы нарушаем все правила." }
+                ],
+                vocab: [
+                    { term: "Wanna (want to)", meaning: "Разговорное сокращение от 'want to' (хотеть)." },
+                    { term: "Take someone for a ride", meaning: "Прокатить кого-либо (в прямом смысле в песне, хотя как идиома также означает «обмануть»)." },
+                    { term: "Written in the stars", meaning: "Предначертано звёздами / судьбой." }
+                ],
+                fact: "Во время работы над 'Levitating' в студии Дуа Липа и продюсеры ели пончики, чтобы поднять себе настроение и поймать лёгкое, космическое диско-звучание."
+            },
+            {
+                id: 11,
+                title: "Lose Yourself",
+                artist: "Eminem",
+                album: "8 Mile Soundtrack",
+                year: 2002,
+                durationSec: 326,
+                genre: "Hip-Hop",
+                level: "C1",
+                gradient: "from-zinc-700 via-slate-800 to-neutral-950",
+                icon: "🎤",
+                tempo: 86,
+                chords: [[146.83, 174.61, 220.00], [116.54, 146.83, 174.61], [130.81, 164.81, 196.00], [110.00, 130.81, 164.81]],
+                lyrics: [
+                    { en: "Look, if you had one shot, or one opportunity to seize everything you ever wanted...", ru: "Слушай, если бы у тебя был один выстрел или один шанс схватить всё, чего ты когда-либо желал..." },
+                    { en: "You better lose yourself in the music, the moment — you own it, you better never let it go!", ru: "Тебе лучше раствориться в музыке, в моменте — он твой, никогда его не отпускай!" },
+                    { en: "You only get one shot, do not miss your chance to blow.", ru: "У тебя только одна попытка, не упусти свой шанс выстрелить (прославиться)." }
+                ],
+                vocab: [
+                    { term: "One shot / opportunity", meaning: "Один шанс, одна попытка." },
+                    { term: "To seize", meaning: "Схватить, воспользоваться (например, 'seize the moment' — лови момент)." },
+                    { term: "Lose yourself in...", meaning: "Полностью погрузиться, раствориться в чём-либо." }
+                ],
+                fact: "Эминем написал текст 'Lose Yourself' прямо на съёмочной площадке фильма «8 миля» в перерывах между дублями. Трек стал первой рэп-композицией, получившей премию «Оскар»."
+            },
+            {
+                id: 12,
+                title: "Hallelujah",
+                artist: "Jeff Buckley",
+                album: "Grace",
+                year: 1994,
+                durationSec: 413,
+                genre: "Acoustic",
+                level: "B2",
+                gradient: "from-amber-700 via-stone-800 to-neutral-900",
+                icon: "🎸",
+                tempo: 64,
+                chords: [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]],
+                lyrics: [
+                    { en: "Now I've heard there was a secret chord that David played, and it pleased the Lord.", ru: "Я слышал, был тайный аккорд, который сыграл Давид, и он пришёлся по душе Господу." },
+                    { en: "It goes like this: the fourth, the fifth, the minor fall, the major lift.", ru: "Он звучит так: кварта, квинта, минорный спад, мажорный подъём." },
+                    { en: "Love is not a victory march, it's a cold and it's a broken Hallelujah.", ru: "Любовь — это не победный марш, это холодная и сломленная Аллилуйя." }
+                ],
+                vocab: [
+                    { term: "Secret chord", meaning: "Тайный аккорд." },
+                    { term: "To please someone", meaning: "Угодить кому-либо, доставить удовольствие." },
+                    { term: "Victory march", meaning: "Победный марш." }
+                ],
+                fact: "Оригинал песни написал Леонард Коэн (говорят, он сочинил около 80 куплетов!), но именно проникновенная акустическая версия Джеффа Бакли сделала её бессмертной классикой."
+            }
+        ];
+
+        const PLAYLISTS = [
+            {
+                id: "rock-classics",
+                title: "Классика рока",
+                subtitle: "Легендарные гитарные риффы и глубокие тексты",
+                gradient: "from-red-700 via-rose-900 to-zinc-900",
+                icon: "🎸",
+                songIds: [1, 6, 8]
+            },
+            {
+                id: "pop-hits",
+                title: "Поп-хиты",
+                subtitle: "Главные мировые бэнгеры с запоминающимся вокалом",
+                gradient: "from-emerald-500 via-teal-700 to-cyan-900",
+                icon: "🎧",
+                songIds: [2, 3, 5, 10]
+            },
+            {
+                id: "indie-alt",
+                title: "Инди и альтернатива",
+                subtitle: "Атмосферные треки для размышлений и вдохновения",
+                gradient: "from-amber-500 via-orange-700 to-stone-900",
+                icon: "✨",
+                songIds: [4, 9, 12]
+            },
+            {
+                id: "learn-english",
+                title: "Учим английский по песням",
+                subtitle: "Идеальная лексика, идиомы и чёткое произношение",
+                gradient: "from-indigo-600 via-violet-700 to-fuchsia-800",
+                icon: "📚",
+                songIds: [3, 4, 7, 10, 11]
+            }
+        ];
+
+        const GENRES = [
+            { id: "All", label: "Все жанры" },
+            { id: "Pop", label: "Pop" },
+            { id: "Rock", label: "Rock" },
+            { id: "Indie", label: "Indie" },
+            { id: "R&B", label: "R&B" },
+            { id: "Hip-Hop", label: "Hip-Hop" },
+            { id: "Acoustic", label: "Acoustic" }
+        ];
+
+        // ==========================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+        // ==========================================
+        let state = {
+            currentView: 'home', // 'home' | 'search' | 'library' | 'favorites' | 'playlist'
+            activePlaylistId: null,
+            selectedGenre: 'All',
+            searchQuery: '',
+            favorites: new Set([1, 2, 4]), // Несколько треков в избранном по умолчанию
+            currentSongId: 1,
+            selectedLyricsSongId: 1,
+            isPlaying: false,
+            currentTime: 0,
+            isShuffle: false,
+            isRepeat: false,
+            volume: 0.7,
+            isMuted: false
+        };
+
+        let playbackInterval = null;
+
+        // ==========================================
+        // 3. WEB AUDIO API (СИНТЕЗАТОР АККОРДОВ)
+        // ==========================================
+        class AmbientMusicEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.stepTimer = null;
+                this.chordIndex = 0;
+                this.isRunning = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = state.isMuted ? 0 : state.volume * 0.25;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setVolume(val) {
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(val * 0.25, this.ctx.currentTime, 0.05);
+                }
+            }
+
+            playChord(freqs, durationSec) {
+                if (!this.ctx || !this.masterGain) return;
+                const now = this.ctx.currentTime;
+
+                freqs.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const noteGain = this.ctx.createGain();
+                    const filter = this.ctx.createBiquadFilter();
+
+                    // Мягкое сочетание синусоиды и треугольной волны
+                    osc.type = idx === 0 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(900, now);
+
+                    // Плавная огибающая звука (ADSR)
+                    noteGain.gain.setValueAtTime(0.001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.28 / freqs.length, now + 0.12);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.95);
+
+                    osc.connect(filter);
+                    filter.connect(noteGain);
+                    noteGain.connect(this.masterGain);
+
+                    osc.start(now);
+                    osc.stop(now + durationSec);
+                });
+            }
+
+            start(song) {
+                this.stop();
+                this.init();
+                this.isRunning = true;
+                this.chordIndex = 0;
+
+                const beatDurationMs = Math.max(900, Math.round((60 / (song.tempo || 90)) * 2000));
+                const chords = song.chords || [[261.63, 329.63, 392.00]];
+
+                const triggerNext = () => {
+                    if (!this.isRunning) return;
+                    const currentChord = chords[this.chordIndex % chords.length];
+                    this.playChord(currentChord, beatDurationMs / 1000);
+                    this.chordIndex++;
+                };
+
+                triggerNext();
+                this.stepTimer = setInterval(triggerNext, beatDurationMs);
+                updateSynthIndicator(true);
+            }
+
+            stop() {
+                this.isRunning = false;
+                if (this.stepTimer) {
+                    clearInterval(this.stepTimer);
+                    this.stepTimer = null;
+                }
+                updateSynthIndicator(false);
+            }
+        }
+
+        const audioEngine = new AmbientMusicEngine();
+
+        function updateSynthIndicator(active) {
+            const dot = document.getElementById('synth-dot');
+            const label = document.getElementById('synth-label');
+            if (!dot || !label) return;
+            if (active) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-spotify-green animate-ping';
+                label.textContent = 'Синтезатор: Активен';
+                label.classList.add('text-spotify-green');
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-spotify-subtext';
+                label.textContent = 'Звук: Пауза';
+                label.classList.remove('text-spotify-green');
+            }
+        }
+
+        // ==========================================
+        // 4. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ==========================================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        function getSongById(id) {
+            return SONGS.find(s => s.id === id) || SONGS[0];
+        }
+
+        // ==========================================
+        // 5. РЕНДЕРИНГ ИНТЕРФЕЙСА
+        // ==========================================
+        function renderSidebarPlaylists() {
+            const container = document.getElementById('sidebar-playlists');
+            container.innerHTML = PLAYLISTS.map(pl => {
+                const isActive = state.currentView === 'playlist' && state.activePlaylistId === pl.id;
+                return `
+                    <button onclick="openPlaylist('${pl.id}')" class="w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left group ${isActive ? 'bg-spotify-highlight' : 'hover:bg-spotify-highlight'}">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-xl shrink-0 shadow">
+                            ${pl.icon}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-sm truncate ${isActive ? 'text-spotify-green' : 'text-white group-hover:text-spotify-green'} transition-colors">${pl.title}</p>
+                            <p class="text-xs text-spotify-subtext truncate">Подборка • ${pl.songIds.length} треков</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('fav-count').textContent = state.favorites.size;
+        }
+
+        function renderFeaturedPlaylists() {
+            const grid = document.getElementById('featured-playlists-grid');
+            grid.innerHTML = PLAYLISTS.map(pl => `
+                <div onclick="openPlaylist('${pl.id}')" class="group bg-spotify-elevated hover:bg-spotify-highlight p-4 rounded-xl border border-white/5 transition-all duration-300 cursor-pointer flex flex-col justify-between relative">
+                    <div>
+                        <div class="w-full aspect-square max-h-36 rounded-lg bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-5xl mb-3.5 shadow-lg relative overflow-hidden">
+                            <span class="group-hover:scale-110 transition-transform duration-300">${pl.icon}</span>
+                            <button onclick="event.stopPropagation(); playPlaylist('${pl.id}')" class="w-11 h-11 rounded-full bg-spotify-green text-black flex items-center justify-center shadow-xl absolute bottom-2.5 right-2.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 hover:scale-105 transition-all duration-200" title="Слушать подборку">
+                                <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-base text-white truncate mb-1">${pl.title}</h3>
+                        <p class="text-xs text-spotify-subtext line-clamp-2 leading-relaxed">${pl.subtitle}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGenreFilters() {
+            const container = document.getElementById('genre-filters');
+            container.innerHTML = GENRES.map(g => {
+                const active = state.selectedGenre === g.id;
+                return `
+                    <button onclick="selectGenre('${g.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${active ? 'bg-spotify-green text-black shadow-md shadow-spotify-green/20' : 'bg-spotify-highlight text-white hover:bg-spotify-press'}">
+                        ${g.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredSongs() {
+            let list = [...SONGS];
+
+            if (state.currentView === 'favorites') {
+                list = list.filter(s => state.favorites.has(s.id));
+            } else if (state.currentView === 'playlist' && state.activePlaylistId) {
+                const pl = PLAYLISTS.find(p => p.id === state.activePlaylistId);
+                if (pl) {
+                    list = list.filter(s => pl.songIds.includes(s.id));
+                }
+            }
+
+            if (state.selectedGenre !== 'All') {
+                list = list.filter(s => s.genre === state.selectedGenre);
+            }
+
+            if (state.searchQuery.trim() !== '') {
+                const q = state.searchQuery.toLowerCase().trim();
+                list = list.filter(s => 
+                    s.title.toLowerCase().includes(q) ||
+                    s.artist.toLowerCase().includes(q) ||
+                    s.album.toLowerCase().includes(q) ||
+                    s.lyrics.some(l => l.en.toLowerCase().includes(q) || l.ru.toLowerCase().includes(q)) ||
+                    s.vocab.some(v => v.term.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q))
+                );
+            }
+
+            return list;
+        }
+
+        function renderTracks() {
+            const listContainer = document.getElementById('tracks-list');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredSongs();
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            listContainer.innerHTML = filtered.map((song, idx) => {
+                const isCurrent = state.currentSongId === song.id;
+                const isPlayingThis = isCurrent && state.isPlaying;
+                const isFav = state.favorites.has(song.id);
+                const isInspected = state.selectedLyricsSongId === song.id;
+
+                return `
+                    <div onclick="selectAndPlaySong(${song.id})" class="group grid grid-cols-[32px_1fr_auto] md:grid-cols-[40px_2fr_1.3fr_80px_130px] items-center gap-3 md:gap-4 px-3 sm:px-4 py-2.5 hover:bg-white/[0.07] transition-colors cursor-pointer ${isCurrent ? 'bg-white/[0.05]' : ''}">
+                        
+                        <!-- Номер трека / Эквалайзер -->
+                        <div class="flex items-center justify-center text-sm font-medium ${isCurrent ? 'text-spotify-green' : 'text-spotify-subtext'}">
+                            ${isPlayingThis ? `
+                                <div class="eq-playing flex items-end gap-0.5 h-3.5 w-3.5">
+                                    <span class="bar-1 w-0.5 bg-spotify-green rounded-full"></span>
+                                    <span class="bar-2 w-0.5 bg-spotify-green rounded-full"></span>
+                                    <span class="bar-3 w-0.5 bg-spotify-green rounded-full"></span>
+                                    <span class="bar-4 w-0.5 bg-spotify-green rounded-full"></span>
+                                </div>
+                            ` : `
+                                <span class="group-hover:hidden">${idx + 1}</span>
+                                <svg class="w-4 h-4 text-white hidden group-hover:block" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            `}
+                        </div>
+
+                        <!-- Обложка, название и исполнитель -->
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-lg bg-gradient-to-br ${song.gradient} flex items-center justify-center text-xl shrink-0 shadow">
+                                ${song.icon}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <p class="font-semibold text-sm truncate ${isCurrent ? 'text-spotify-green' : 'text-white'}">${song.title}</p>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-spotify-subtext shrink-0">${song.level}</span>
+                                </div>
+                                <p class="text-xs text-spotify-subtext truncate">${song.artist} <span class="md:hidden">• ${song.genre}</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Альбом (Desktop) -->
+                        <div class="hidden md:block text-sm text-spotify-subtext truncate">
+                            ${song.album}
+                        </div>
+
+                        <!-- Год выпуска (Desktop) -->
+                        <div class="hidden md:block text-center text-xs text-spotify-subtext">
+                            ${song.year}
+                        </div>
+
+                        <!-- Действия: Разбор, Лайк, Длительность -->
+                        <div class="flex items-center justify-end gap-1.5 sm:gap-2.5" onclick="event.stopPropagation()">
+                            <button onclick="openLyricsForSong(${song.id})" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${isInspected ? 'bg-spotify-green/20 text-spotify-green border border-spotify-green/40' : 'bg-white/5 hover:bg-white/15 text-spotify-subtext hover:text-white'}" title="Разбор текста и словарь">
+                                Текст
+                            </button>
+
+                            <button onclick="toggleFavorite(${song.id})" class="p-1.5 rounded-full hover:bg-white/10 transition-colors ${isFav ? 'text-spotify-green' : 'text-spotify-subtext hover:text-white'}" title="${isFav ? 'Убрать из Избранного' : 'В Избранное'}">
+                                <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                            </button>
+
+                            <span class="hidden sm:inline-block text-xs text-spotify-subtext w-10 text-right tabular-nums">
+                                ${formatTime(song.durationSec)}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLyricsPanel() {
+            const container = document.getElementById('lyrics-content');
+            const song = getSongById(state.selectedLyricsSongId);
+
+            container.innerHTML = `
+                <!-- Карточка выбранной песни -->
+                <div class="rounded-2xl bg-gradient-to-br ${song.gradient} p-5 shadow-lg relative overflow-hidden">
+                    <div class="flex items-center gap-4 relative z-10">
+                        <div class="w-16 h-16 rounded-xl bg-black/30 backdrop-blur-xs flex items-center justify-center text-3xl shrink-0 border border-white/15">
+                            ${song.icon}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-black/40 text-white">Уровень ${song.level}</span>
+                                <span class="text-xs text-white/80">${song.year} • ${song.genre}</span>
+                            </div>
+                            <h3 class="font-extrabold text-lg text-white leading-tight truncate">${song.title}</h3>
+                            <p class="text-sm text-white/85 truncate">${song.artist}</p>
+                        </div>
+                    </div>
+                    <button onclick="selectAndPlaySong(${song.id})" class="mt-4 w-full py-2 rounded-full bg-white text-black font-bold text-xs flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform shadow">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Слушать трек в плеере
+                    </button>
+                </div>
+
+                <!-- Ключевые строчки и перевод -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-spotify-subtext">Ключевые строчки и перевод</h4>
+                        <span class="text-[11px] text-spotify-green font-medium">EN / RU</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${song.lyrics.map(line => `
+                            <div class="bg-spotify-elevated p-3.5 rounded-xl border border-white/5 hover:border-white/15 transition-colors">
+                                <p class="text-sm font-semibold text-white leading-snug mb-1.5">«${line.en}»</p>
+                                <p class="text-xs text-spotify-subtext leading-relaxed">${line.ru}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Полезная лексика и идиомы -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-spotify-subtext">Словарь и выражения из песни</h4>
+                    <div class="space-y-2">
+                        ${song.vocab.map(item => `
+                            <div class="bg-spotify-highlight/60 p-3 rounded-xl border-l-2 border-spotify-green">
+                                <p class="text-xs font-bold text-spotify-green mb-0.5">${item.term}</p>
+                                <p class="text-xs text-white/90 leading-relaxed">${item.meaning}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Интересный факт -->
+                <div class="bg-spotify-elevated/80 p-4 rounded-xl border border-white/5 space-y-1.5">
+                    <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
+                        <span>💡 История и факты</span>
+                    </div>
+                    <p class="text-xs text-spotify-subtext leading-relaxed">${song.fact}</p>
+                </div>
+            `;
+        }
+
+        function updatePlayerUI() {
+            const song = getSongById(state.currentSongId);
+            const cover = document.getElementById('player-cover');
+            cover.className = `w-12 h-12 sm:w-14 sm:h-14 rounded-lg shrink-0 flex items-center justify-center text-2xl shadow-lg cursor-pointer bg-gradient-to-br ${song.gradient}`;
+            cover.textContent = song.icon;
+
+            document.getElementById('player-title').textContent = song.title;
+            document.getElementById('player-artist').textContent = `${song.artist} • ${song.album}`;
+            const badge = document.getElementById('player-level-badge');
+            badge.textContent = song.level;
+            badge.classList.remove('hidden');
+
+            // Иконка лайка в плеере
+            const isFav = state.favorites.has(song.id);
+            const likeBtn = document.getElementById('player-like-btn');
+            likeBtn.className = `p-2 transition-colors shrink-0 ${isFav ? 'text-spotify-green' : 'text-spotify-subtext hover:text-white'}`;
+            likeBtn.innerHTML = `<svg class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`;
+
+            // Кнопка Play/Pause
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            if (state.isPlaying) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+
+            // Время и прогресс
+            document.getElementById('total-duration').textContent = formatTime(song.durationSec);
+            updateProgressUI();
+        }
+
+        function updateProgressUI() {
+            const song = getSongById(state.currentSongId);
+            const pct = Math.min(100, (state.currentTime / song.durationSec) * 100);
+            document.getElementById('current-time').textContent = formatTime(state.currentTime);
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+            document.getElementById('progress-slider').value = pct;
+        }
+
+        // ==========================================
+        // 6. УПРАВЛЕНИЕ ВОСПРОИЗВЕДЕНИЕМ И НАВИГАЦИЕЙ
+        // ==========================================
+        function selectAndPlaySong(songId) {
+            const isSameSong = state.currentSongId === songId;
+            state.currentSongId = songId;
+            state.selectedLyricsSongId = songId;
+
+            if (!isSameSong) {
+                state.currentTime = 0;
+            }
+
+            startPlayback();
+            renderTracks();
+            renderLyricsPanel();
+            updatePlayerUI();
+        }
+
+        function startPlayback() {
+            state.isPlaying = true;
+            const song = getSongById(state.currentSongId);
+            audioEngine.start(song);
+
+            clearInterval(playbackInterval);
+            playbackInterval = setInterval(() => {
+                if (!state.isPlaying) return;
+                state.currentTime += 1;
+                if (state.currentTime >= song.durationSec) {
+                    if (state.isRepeat) {
+                        state.currentTime = 0;
+                    } else {
+                        nextTrack();
+                        return;
+                    }
+                }
+                updateProgressUI();
+            }, 1000);
+
+            updatePlayerUI();
+            renderTracks();
+        }
+
+        function pausePlayback() {
+            state.isPlaying = false;
+            audioEngine.stop();
+            clearInterval(playbackInterval);
+            updatePlayerUI();
+            renderTracks();
+        }
+
+        function togglePlay() {
+            if (state.isPlaying) {
+                pausePlayback();
+            } else {
+                startPlayback();
+            }
+        }
+
+        function nextTrack() {
+            const list = getFilteredSongs();
+            const pool = list.length > 0 ? list : SONGS;
+            let nextSong;
+
+            if (state.isShuffle && pool.length > 1) {
+                const others = pool.filter(s => s.id !== state.currentSongId);
+                nextSong = others[Math.floor(Math.random() * others.length)];
+            } else {
+                const idx = pool.findIndex(s => s.id === state.currentSongId);
+                nextSong = pool[(idx + 1) % pool.length];
+            }
+
+            selectAndPlaySong(nextSong.id);
+        }
+
+        function prevTrack() {
+            if (state.currentTime > 4) {
+                state.currentTime = 0;
+                updateProgressUI();
+                return;
+            }
+            const list = getFilteredSongs();
+            const pool = list.length > 0 ? list : SONGS;
+            const idx = pool.findIndex(s => s.id === state.currentSongId);
+            const prevSong = pool[(idx - 1 + pool.length) % pool.length];
+            selectAndPlaySong(prevSong.id);
+        }
+
+        function seekTrack(pct) {
+            const song = getSongById(state.currentSongId);
+            state.currentTime = Math.round((pct / 100) * song.durationSec);
+            updateProgressUI();
+        }
+
+        function toggleShuffle() {
+            state.isShuffle = !state.isShuffle;
+            const btn = document.getElementById('shuffle-btn');
+            const dot = document.getElementById('shuffle-dot');
+            btn.classList.toggle('text-spotify-green', state.isShuffle);
+            btn.classList.toggle('text-spotify-subtext', !state.isShuffle);
+            dot.classList.toggle('hidden', !state.isShuffle);
+            showToast(state.isShuffle ? 'Перемешивание включено' : 'Перемешивание выключено');
+        }
+
+        function toggleRepeat() {
+            state.isRepeat = !state.isRepeat;
+            const btn = document.getElementById('repeat-btn');
+            const dot = document.getElementById('repeat-dot');
+            btn.classList.toggle('text-spotify-green', state.isRepeat);
+            btn.classList.toggle('text-spotify-subtext', !state.isRepeat);
+            dot.classList.toggle('hidden', !state.isRepeat);
+            showToast(state.isRepeat ? 'Повтор трека включён' : 'Повтор выключен');
+        }
+
+        function changeVolume(val) {
+            state.volume = val / 100;
+            state.isMuted = state.volume === 0;
+            document.getElementById('volume-fill').style.width = `${val}%`;
+            audioEngine.setVolume(state.isMuted ? 0 : state.volume);
+        }
+
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            const effectiveVol = state.isMuted ? 0 : state.volume;
+            document.getElementById('volume-fill').style.width = `${effectiveVol * 100}%`;
+            document.getElementById('volume-slider').value = effectiveVol * 100;
+            audioEngine.setVolume(effectiveVol);
+        }
+
+        function toggleFavorite(songId) {
+            if (state.favorites.has(songId)) {
+                state.favorites.delete(songId);
+                showToast('Удалено из Избранного');
+            } else {
+                state.favorites.add(songId);
+                showToast('Добавлено в Избранное ♥');
+            }
+            renderSidebarPlaylists();
+            renderTracks();
+            updatePlayerUI();
+        }
+
+        function toggleCurrentLike() {
+            toggleFavorite(state.currentSongId);
+        }
+
+        // ==========================================
+        // 7. НАВИГАЦИЯ, ПОИСК И ПАНЕЛИ
+        // ==========================================
+        function navigateTo(view) {
+            state.currentView = view;
+            state.activePlaylistId = null;
+
+            // Обновление активных кнопок в сайдбаре
+            document.getElementById('nav-home').className = `nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg font-semibold transition-colors ${view === 'home' ? 'text-white bg-spotify-highlight' : 'text-spotify-subtext hover:text-white'}`;
+            document.getElementById('nav-search').className = `nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg font-semibold transition-colors ${view === 'search' ? 'text-white bg-spotify-highlight' : 'text-spotify-subtext hover:text-white'}`;
+
+            const playlistsSection = document.getElementById('playlists-section');
+            const bannerTitle = document.getElementById('banner-title');
+            const bannerDesc = document.getElementById('banner-desc');
+            const bannerBadge = document.getElementById('banner-badge');
+            const tracksTitle = document.getElementById('tracks-section-title');
+
+            if (view === 'home') {
+                playlistsSection.classList.remove('hidden');
+                bannerBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-spotify-green animate-pulse"></span> Музыка и английский язык';
+                bannerTitle.textContent = 'Культовые английские хиты';
+                bannerDesc.textContent = 'Слушайте мировые шедевры, изучайте перевод ключевых строчек, сленг, идиомы и историю создания легенд.';
+                tracksTitle.textContent = 'Популярные треки';
+            } else if (view === 'search') {
+                playlistsSection.classList.add('hidden');
+                bannerBadge.innerHTML = '🔍 Умный поиск по трекам и словам';
+                bannerTitle.textContent = 'Поиск музыки и выражений';
+                bannerDesc.textContent = 'Ищите песни по названию, исполнителю, переводу или английским словам из текста.';
+                tracksTitle.textContent = 'Результаты каталога';
+                document.getElementById('search-input').focus();
+            } else if (view === 'library') {
+                playlistsSection.classList.remove('hidden');
+                bannerBadge.innerHTML = '📚 Ваша коллекция';
+                bannerTitle.textContent = 'Моя медиатека';
+                bannerDesc.textContent = 'Все ваши сохранённые подборки для изучения английского языка через музыку.';
+                tracksTitle.textContent = 'Все треки в медиатеке';
+            } else if (view === 'favorites') {
+                playlistsSection.classList.add('hidden');
+                bannerBadge.innerHTML = '♥ Любимые треки';
+                bannerTitle.textContent = 'Избранное';
+                bannerDesc.textContent = 'Песни, которые вы отметили сердечком, чтобы вернуться к их разбору в любой момент.';
+                tracksTitle.textContent = 'Понравившиеся песни';
+            }
+
+            renderSidebarPlaylists();
+            renderTracks();
+            closeMobileSidebar();
+        }
+
+        function openPlaylist(playlistId) {
+            const pl = PLAYLISTS.find(p => p.id === playlistId);
+            if (!pl) return;
+
+            state.currentView = 'playlist';
+            state.activePlaylistId = playlistId;
+            state.selectedGenre = 'All';
+
+            document.getElementById('playlists-section').classList.add('hidden');
+            document.getElementById('banner-badge').innerHTML = `${pl.icon} Кураторская подборка`;
+            document.getElementById('banner-title').textContent = pl.title;
+            document.getElementById('banner-desc').textContent = pl.subtitle;
+            document.getElementById('tracks-section-title').textContent = `Треки подборки (${pl.songIds.length})`;
+
+            renderSidebarPlaylists();
+            renderGenreFilters();
+            renderTracks();
+            closeMobileSidebar();
+        }
+
+        function playPlaylist(playlistId) {
+            const pl = PLAYLISTS.find(p => p.id === playlistId);
+            if (pl && pl.songIds.length > 0) {
+                openPlaylist(playlistId);
+                selectAndPlaySong(pl.songIds[0]);
+            }
+        }
+
+        function selectGenre(genreId) {
+            state.selectedGenre = genreId;
+            renderGenreFilters();
+            renderTracks();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val;
+            const clearBtn = document.getElementById('clear-search-btn');
+            clearBtn.classList.toggle('hidden', val.trim() === '');
+            renderTracks();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+        }
+
+        function resetAllFilters() {
+            state.selectedGenre = 'All';
+            clearSearch();
+            renderGenreFilters();
+            renderTracks();
+        }
+
+        function openLyricsForSong(songId) {
+            state.selectedLyricsSongId = songId;
+            renderTracks();
+            renderLyricsPanel();
+            const panel = document.getElementById('lyrics-panel');
+            panel.classList.remove('translate-x-full');
+        }
+
+        function openLyricsForCurrent() {
+            openLyricsForSong(state.currentSongId);
+        }
+
+        function toggleLyricsPanel() {
+            const panel = document.getElementById('lyrics-panel');
+            panel.classList.toggle('translate-x-full');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                closeMobileSidebar();
+            }
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+
+        // ==========================================
+        // 8. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSidebarPlaylists();
+            renderFeaturedPlaylists();
+            renderGenreFilters();
+            renderTracks();
+            renderLyricsPanel();
+            updatePlayerUI();
+        });
+    </script>
+</body>
+</html>
